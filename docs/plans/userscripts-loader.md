@@ -165,8 +165,9 @@ for it.
 `js: [{code: PRELUDE}, {code: <script>}]` and `worldId: <id>`. `PRELUDE` is
 code from the extension bundle: it defines `userscripts.state`,
 `userscripts.run` and `userscripts.log` over `chrome.runtime.sendMessage`.
-At startup the worker calls `userScripts.configureWorld({worldId, messaging:
-true, csp})` for each script. The extension never uses `eval`,
+At startup the worker calls
+`userScripts.configureWorld({worldId, messaging: true, csp})` for each
+script. The extension never uses `eval`,
 `new Function` or a remote `<script>` tag. Only `userScripts` runs fetched
 code, which follows the userScripts policy.
 
@@ -187,8 +188,9 @@ the next sync after the toggle is on.
    `{scheduled: false}`. The script reports with
    `userscripts.run.done(result)`.
 4. On done, on a timeout (5 minutes) or on tab close, the worker closes the
-   tab and writes the run record `{runId, startedAt, endedAt, status:
-   ok|error|timeout|closed, result}` to the state key `<id>.run`.
+   tab and writes the run record
+   `{runId, startedAt, endedAt, status: ok|error|timeout|closed, result}`
+   to the state key `<id>.run`.
 
 **Popup.** It shows the sync state (last sync, commit, errors, "Sync now"),
 whether "Allow User Scripts" is on, the account state, and a list of
@@ -490,7 +492,8 @@ otherwise:
 
 ### Child tasks (in merge order)
 
-0. **infrastructure: add the userscripts repo.** Done (infrastructure #3).
+Done first: **infrastructure: add the userscripts repo** (infrastructure #3).
+
 1. **userscripts: scaffold, extension shell, popup and options**
    (`feat/scaffold-extension`, from `feat/userscripts-loader`). It ships
    this plan and ADR 0001.

@@ -186,9 +186,10 @@ export async function save(s: Settings): Promise<void>;
   2. Find Userscripts and click Details.
   3. Turn on "Allow User Scripts".
   4. Reopen this popup.
-  A page cannot open `chrome://` links by an `<a href>`; a button "Open
-  extension details" calls `chrome.tabs.create({url:
-  "chrome://extensions/?id=<id>"})` through `browser.ts`.
+- A page cannot open `chrome://` links by an `<a href>`; a button "Open
+  extension details" calls
+  `chrome.tabs.create({url: "chrome://extensions/?id=<id>"})` through
+  `browser.ts`.
 - An "Options" button opens the options page.
 
 ### Page rules (both pages)
