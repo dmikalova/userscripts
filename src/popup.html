@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Userscripts</title>
+    <link rel="stylesheet" href="page.css" />
+    <script src="popup.js" defer></script>
+  </head>
+  <body class="popup">
+    <main>
+      <h1>Userscripts</h1>
+
+      <section aria-labelledby="sync-title">
+        <h2 id="sync-title">Sync</h2>
+        <p id="sync-state">Not synced yet</p>
+        <p id="source" class="url"></p>
+        <div class="row">
+          <button type="button" id="sync-now" disabled aria-describedby="sync-hint">
+            Sync now
+          </button>
+          <span id="sync-hint" class="hint">Coming soon</span>
+        </div>
+      </section>
+
+      <section aria-labelledby="us-title">
+        <h2 id="us-title">User scripts</h2>
+        <p id="us-on" class="ok" hidden>User scripts: on</p>
+        <div id="us-off" class="notice" hidden>
+          <p><strong>User scripts: off.</strong> To turn them on:</p>
+          <ol>
+            <li>Open <code>chrome://extensions</code>.</li>
+            <li>Find Userscripts and click Details.</li>
+            <li>Turn on "Allow User Scripts".</li>
+            <li>Reopen this popup.</li>
+          </ol>
+          <button type="button" id="open-details">Open extension details</button>
+        </div>
+      </section>
+
+      <p class="row">
+        <button type="button" id="open-options">Options</button>
+      </p>
+    </main>
+  </body>
+</html>

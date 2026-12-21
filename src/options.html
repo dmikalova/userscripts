@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Userscripts options</title>
+    <link rel="stylesheet" href="page.css" />
+    <script src="options.js" defer></script>
+  </head>
+  <body class="options">
+    <main>
+      <h1>Userscripts options</h1>
+
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="source-url">Source URL</label>
+          <input
+            id="source-url"
+            name="sourceUrl"
+            type="url"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="source-url-error source-url-hint"
+          />
+          <p id="source-url-error" class="error" hidden></p>
+          <p id="source-url-hint" class="hint">
+            The URL of the script manifest, such as
+            <code>https://raw.githubusercontent.com/OWNER/REPO/main/scripts/manifest.json</code>. It
+            must start with <code>https://</code>; <code>http://localhost</code> is for tests. A
+            host other than GitHub asks for permission when you save. Leave it empty to load no
+            scripts.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="sync-minutes">Sync interval (minutes)</label>
+          <input
+            id="sync-minutes"
+            name="syncMinutes"
+            type="number"
+            min="15"
+            max="1440"
+            step="1"
+            required
+            aria-describedby="sync-minutes-error sync-minutes-hint"
+          />
+          <p id="sync-minutes-error" class="error" hidden></p>
+          <p id="sync-minutes-hint" class="hint">
+            How often to check the source for changes: 15 to 1440 minutes (one day).
+          </p>
+        </div>
+
+        <div class="field check">
+          <input
+            id="schedules-paused"
+            name="schedulesPaused"
+            type="checkbox"
+            aria-describedby="schedules-paused-hint"
+          />
+          <label for="schedules-paused">Pause schedules</label>
+          <p id="schedules-paused-hint" class="hint">
+            Scheduled script runs wait until you turn this off. Scripts still run when you open
+            their pages.
+          </p>
+        </div>
+
+        <div class="row">
+          <button type="submit" class="primary">Save</button>
+          <p id="status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <section aria-labelledby="us-title">
+        <h2 id="us-title">User scripts</h2>
+        <p id="us-on" class="ok" hidden>User scripts: on</p>
+        <div id="us-off" class="notice" hidden>
+          <p><strong>User scripts: off.</strong> To turn them on:</p>
+          <ol>
+            <li>Open <code>chrome://extensions</code>.</li>
+            <li>Find Userscripts and click Details.</li>
+            <li>Turn on "Allow User Scripts".</li>
+            <li>Reload this page.</li>
+          </ol>
+          <button type="button" id="open-details">Open extension details</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="about-title">
+        <h2 id="about-title">About</h2>
+        <dl>
+          <dt>Extension ID</dt>
+          <dd id="ext-id"></dd>
+          <dt>Version</dt>
+          <dd id="ext-version"></dd>
+        </dl>
+      </section>
+    </main>
+  </body>
+</html>
