@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Userscripts",
+  "version": "0.1.0",
+  "description": "Runs the user scripts of a source repo.",
+  "minimum_chrome_version": "138",
+  "background": { "service_worker": "dist/bg.js" },
+  "action": {
+    "default_popup": "dist/popup.html",
+    "default_title": "Userscripts"
+  },
+  "options_ui": { "page": "dist/options.html", "open_in_tab": true },
+  "permissions": ["userScripts", "storage", "alarms", "tabs"],
+  "host_permissions": [
+    "https://raw.githubusercontent.com/*",
+    "https://api.github.com/*",
+    "https://login.keyforge.cards/*"
+  ],
+  "optional_host_permissions": ["https://*/*"]
+}

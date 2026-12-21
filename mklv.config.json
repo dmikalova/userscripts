@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dmikalova/project-standards/main/schema/mklv.config.schema.json",
+  "name": "userscripts",
+  "kind": "library",
+  "ignore": {
+    "git": ["/dist/", "*.zip", "coverage/"]
+  },
+  "tools": {
+    "pnpm": {
+      "catalog": {
+        "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0",
+        "vite-plus": "1.6.0"
+      },
+      "overrides": {
+        "vite@*": "catalog:"
+      },
+      "peerDependencyRules": {
+        "allowAny": ["vite"],
+        "allowedVersions": {
+          "vite": "*"
+        }
+      }
+    }
+  }
+}
