@@ -180,3 +180,22 @@ async function reconcile(
   }
   return errors;
 }
+
+/**
+ * loadCache checks a stored cache. A bad one gives an empty cache, so the
+ * next sync fetches every file again.
+ */
+export function loadCache(v: unknown): Cache {
+  if (v === null || typeof v !== "object") return emptyCache;
+  const { commit, scripts } = v as Partial<Cache>;
+  if (commit !== null && typeof commit !== "string") return emptyCache;
+  if (scripts === null || typeof scripts !== "object" || Array.isArray(scripts)) return emptyCache;
+  for (const [id, c] of Object.entries(scripts as Record<string, Partial<Cached>>)) {
+    const e = c?.entry;
+    if (typeof c?.code !== "string" || e?.id !== id || typeof e.sha256 !== "string") {
+      return emptyCache;
+    }
+    if (!Array.isArray(e.matches) || !Array.isArray(e.excludeMatches)) return emptyCache;
+  }
+  return { commit: commit ?? null, scripts: scripts as Record<string, Cached> };
+}

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from "vite-plus/test";
 import type { Entry } from "../src/manifest.ts";
 import { PRELUDE } from "../src/prelude.ts";
 import { apiNote } from "../src/source.ts";
-import { registration, sha256Hex, sync } from "../src/sync.ts";
+import { emptyCache, loadCache, registration, sha256Hex, sync } from "../src/sync.ts";
 import type { Deps } from "../src/sync.ts";
 import { FakeUserScripts, fakeCache, fakeFetch } from "./fakes.ts";
 
@@ -287,5 +287,25 @@ describe("sha256Hex", () => {
 
   test("hashes UTF-8 bytes", async () => {
     expect(await sha256Hex("é﻿")).toBe(sha("é﻿"));
+  });
+});
+
+describe("loadCache", () => {
+  test("keeps a good cache", () => {
+    const c = { commit: null, scripts: { a: { entry: parsed("a"), code: "x" } } };
+    expect(loadCache(structuredClone(c))).toEqual(c);
+  });
+
+  test.each([
+    undefined,
+    null,
+    "x",
+    { commit: 1, scripts: {} },
+    { commit: null, scripts: [] },
+    { commit: null, scripts: { a: { entry: parsed("a") } } },
+    { commit: null, scripts: { a: { entry: parsed("b"), code: "x" } } },
+    { commit: null, scripts: { a: { entry: { id: "a" }, code: "x" } } },
+  ])("gives an empty cache for %j", (v) => {
+    expect(loadCache(v)).toEqual(emptyCache);
   });
 });
