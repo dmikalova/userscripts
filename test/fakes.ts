@@ -1,6 +1,6 @@
 /** Fakes for the side effects of a sync: fetch, the cache and userScripts. */
 import type { Fetch } from "../src/source.ts";
-import type { Cache, Deps, Registration, UserScriptsApi } from "../src/sync.ts";
+import type { Cache, Deps, Registered, Registration, UserScriptsApi } from "../src/sync.ts";
 
 export type Call = { url: string; init: RequestInit | undefined };
 
@@ -45,9 +45,11 @@ export class FakeUserScripts implements UserScriptsApi {
   calls: string[] = [];
   /** failRegister makes register throw for these IDs. */
   failRegister = new Set<string>();
+  /** failUpdate makes update throw for these IDs. */
+  failUpdate = new Set<string>();
 
-  async getScripts(): Promise<{ id: string }[]> {
-    return [...this.scripts.values()].map((s) => ({ id: s.id }));
+  async getScripts(): Promise<Registered[]> {
+    return [...this.scripts.values()].map((s) => structuredClone(s));
   }
 
   async register(list: Registration[]): Promise<void> {
@@ -62,6 +64,7 @@ export class FakeUserScripts implements UserScriptsApi {
   async update(list: Registration[]): Promise<void> {
     for (const s of list) {
       this.calls.push(`update ${s.id}`);
+      if (this.failUpdate.has(s.id)) throw new Error(`cannot update ${s.id}`);
       if (!this.scripts.has(s.id)) throw new Error(`no script ${s.id}`);
       this.scripts.set(s.id, structuredClone(s));
     }

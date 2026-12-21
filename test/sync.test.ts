@@ -204,6 +204,56 @@ describe("sync", () => {
     expect([...us.scripts.keys()].sort()).toEqual(["a", "b"]);
   });
 
+  test("code cached while user scripts are off reaches a stale registration", async () => {
+    publish(entry("a"));
+    await sync(deps());
+    files["a.js"] = "a = 2;";
+    publish(entry("a"));
+    await sync(deps({ userScripts: null }));
+    expect(us.code("a")).toBe("a = 1;");
+    us.calls = [];
+    expect((await sync(deps())).ok).toBe(true);
+    expect(us.calls).toEqual(["update a"]);
+    expect(us.code("a")).toBe("a = 2;");
+  });
+
+  test("a failed update is retried at the next sync", async () => {
+    publish(entry("a"));
+    await sync(deps());
+    files["a.js"] = "a = 2;";
+    publish(entry("a"));
+    us.failUpdate.add("a");
+    const last = await sync(deps());
+    expect(last.errors).toEqual(["update a: cannot update a"]);
+    us.failUpdate.clear();
+    expect((await sync(deps())).ok).toBe(true);
+    expect(us.code("a")).toBe("a = 2;");
+  });
+
+  test("a registration with another prelude is updated", async () => {
+    publish(entry("a"));
+    await sync(deps());
+    const r = us.scripts.get("a");
+    if (r) r.js = [{ code: "old prelude" }, { code: "a = 1;" }];
+    us.calls = [];
+    await sync(deps());
+    expect(us.calls).toEqual(["update a"]);
+    expect(us.scripts.get("a")?.js[0]?.code).toBe(PRELUDE);
+  });
+
+  test("defaults that the browser leaves out are not a difference", async () => {
+    publish(entry("a"));
+    await sync(deps());
+    const r = us.scripts.get("a");
+    if (r) {
+      const { excludeMatches: _e, runAt: _r, ...rest } = r;
+      us.scripts.set("a", rest as typeof r);
+    }
+    us.calls = [];
+    await sync(deps());
+    expect(us.calls).toEqual([]);
+  });
+
   test("a stray registration is unregistered", async () => {
     await us.register([registration({ entry: parsed("x"), code: "x" })]);
     publish(entry("a"));

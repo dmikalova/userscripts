@@ -26,9 +26,23 @@ export type Registration = {
   js: { code: string }[];
 };
 
+/**
+ * Registered is a registration as getScripts gives it back. The browser may
+ * leave out a field that has its default value.
+ */
+export type Registered = {
+  id: string;
+  matches?: string[];
+  excludeMatches?: string[];
+  runAt?: string;
+  world?: string;
+  worldId?: string;
+  js?: { code?: string; file?: string }[];
+};
+
 /** UserScriptsApi is the part of the browser userScripts API that sync uses. */
 export type UserScriptsApi = {
-  getScripts(): Promise<{ id: string }[]>;
+  getScripts(): Promise<Registered[]>;
   register(scripts: Registration[]): Promise<void>;
   update(scripts: Registration[]): Promise<void>;
   unregister(filter: { ids: string[] }): Promise<void>;
@@ -111,7 +125,6 @@ export async function sync(d: Deps): Promise<LastSync> {
     ).unchanged.map((e) => e.id),
   );
   const next: Cache = { commit: src.commit, scripts: {} };
-  const changed = new Set<string>();
   for (const e of parsed.entries) {
     const was = old.scripts[e.id];
     if (was && unchanged.has(e.id)) {
@@ -132,7 +145,6 @@ export async function sync(d: Deps): Promise<LastSync> {
     }
     if (code !== null) {
       next.scripts[e.id] = { entry: e, code };
-      if (was) changed.add(e.id);
     } else if (was) {
       next.scripts[e.id] = was;
     }
@@ -143,24 +155,35 @@ export async function sync(d: Deps): Promise<LastSync> {
     const n = Object.keys(next.scripts).length;
     errors.push(`User scripts are off; ${n} ${n === 1 ? "script waits" : "scripts wait"}`);
   } else {
-    for (const e of await reconcile(d.userScripts, next, changed)) fail(e);
+    for (const e of await reconcile(d.userScripts, next)) fail(e);
   }
   return { at, commit: src.commit, ok, errors };
 }
 
+/** same tells whether a registration already has the values that want sets. */
+function same(got: Registered, want: Registration): boolean {
+  const key = (r: Registered): string =>
+    JSON.stringify([
+      r.matches ?? [],
+      r.excludeMatches ?? [],
+      r.runAt ?? "document_idle",
+      r.world ?? "USER_SCRIPT",
+      r.worldId ?? "",
+      (r.js ?? []).map((s) => [s.code ?? null, s.file ?? null]),
+    ]);
+  return key(got) === key(want);
+}
+
 /**
  * reconcile makes the registrations match the cache: it unregisters what the
- * cache lacks, registers what is missing, and updates what changed. Each
- * script has its own call, so one failure is one error.
+ * cache lacks, registers what is missing, and updates each registration that
+ * differs from the cache, whenever it fell behind. Each script has its own
+ * call, so one failure is one error.
  */
-async function reconcile(
-  us: UserScriptsApi,
-  cache: Cache,
-  changed: Set<string>,
-): Promise<string[]> {
+async function reconcile(us: UserScriptsApi, cache: Cache): Promise<string[]> {
   const errors: string[] = [];
-  const registered = new Set((await us.getScripts()).map((s) => s.id));
-  for (const id of registered) {
+  const registered = new Map((await us.getScripts()).map((s) => [s.id, s]));
+  for (const id of registered.keys()) {
     if (cache.scripts[id]) continue;
     try {
       await us.unregister({ ids: [id] });
@@ -169,11 +192,13 @@ async function reconcile(
     }
   }
   for (const [id, c] of Object.entries(cache.scripts)) {
-    const isNew = !registered.has(id);
-    if (!isNew && !changed.has(id)) continue;
+    const want = registration(c);
+    const got = registered.get(id);
+    if (got && same(got, want)) continue;
+    const isNew = got === undefined;
     try {
-      if (isNew) await us.register([registration(c)]);
-      else await us.update([registration(c)]);
+      if (isNew) await us.register([want]);
+      else await us.update([want]);
     } catch (e) {
       errors.push(`${isNew ? "register" : "update"} ${id}: ${message(e)}`);
     }
