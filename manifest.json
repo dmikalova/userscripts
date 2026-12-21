@@ -16,5 +16,5 @@
     "https://api.github.com/*",
     "https://login.keyforge.cards/*"
   ],
-  "optional_host_permissions": ["https://*/*"]
+  "optional_host_permissions": ["https://*/*", "http://localhost/*"]
 }
