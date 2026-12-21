@@ -76,6 +76,9 @@ function parsePattern(p: string): Pattern | null {
   return { scheme, host: host.toLowerCase(), port, path };
 }
 
+/** isFileName accepts a bare .js file name: no path, no "..". */
+export const isFileName = (f: string): boolean => fileRe.test(f);
+
 export function isMatchPattern(p: string): boolean {
   return p === "<all_urls>" || parsePattern(p) !== null;
 }
