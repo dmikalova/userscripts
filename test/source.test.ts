@@ -1,25 +1,9 @@
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { apiNote, readText, resolve } from "../src/source.ts";
-import type { Fetch } from "../src/source.ts";
+import { fakeFetch as fake } from "./fakes.ts";
 
 const sha = "0123456789abcdef0123456789abcdef01234567";
 const raw = "https://raw.githubusercontent.com/me/repo/main/scripts/manifest.json";
-
-type Call = { url: string; init: RequestInit | undefined };
-
-/** fake gives a fetch that answers with respond and records each call. */
-function fake(respond: (url: string, init?: RequestInit) => Promise<Response>): {
-  f: Fetch;
-  calls: Call[];
-} {
-  const calls: Call[] = [];
-  const f = ((input: RequestInfo | URL, init?: RequestInit) => {
-    const url = String(input);
-    calls.push({ url, init });
-    return respond(url, init);
-  }) as Fetch;
-  return { f, calls };
-}
 
 afterEach(() => {
   vi.useRealTimers();
