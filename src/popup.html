@@ -13,12 +13,24 @@
       <section aria-labelledby="sync-title">
         <h2 id="sync-title">Sync</h2>
         <p id="sync-state">Not synced yet</p>
+        <p id="sync-commit" hidden></p>
+        <p id="sync-ok" class="ok" hidden>OK</p>
+        <ul id="sync-errors" class="errors" aria-label="Sync messages" hidden></ul>
         <p id="source" class="url"></p>
         <div class="row">
-          <button type="button" id="sync-now" disabled aria-describedby="sync-hint">
-            Sync now
-          </button>
-          <span id="sync-hint" class="hint">Coming soon</span>
+          <button type="button" id="sync-now" class="primary" disabled>Sync now</button>
+          <span id="sync-status" class="hint" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section aria-labelledby="scripts-title">
+        <h2 id="scripts-title">Scripts</h2>
+        <p id="no-scripts" class="hint">No scripts yet.</p>
+        <ul id="scripts" class="scripts" hidden></ul>
+        <div id="access" class="notice" hidden>
+          <p><strong>Some scripts need access to these sites:</strong></p>
+          <ul id="access-origins" class="url"></ul>
+          <button type="button" id="grant-access">Grant access</button>
         </div>
       </section>
 

@@ -75,10 +75,12 @@ export function normalize(v: unknown): Settings {
 
 /**
  * needsPermission gives the origin pattern to request for a source URL, or
- * null when the manifest already grants the host or the host is localhost.
+ * null when the manifest already grants the host. The worker needs it to
+ * read a localhost server too, as that sends no CORS headers.
  */
 export function needsPermission(url: URL): string | null {
-  if (url.hostname === "localhost" || fixedHosts.has(url.hostname)) return null;
+  if (url.protocol === "http:" && url.hostname === "localhost") return "http://localhost/*";
+  if (fixedHosts.has(url.hostname)) return null;
   return `https://${url.hostname}/*`;
 }
 

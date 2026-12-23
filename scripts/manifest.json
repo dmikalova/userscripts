@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "scripts": [
+    {
+      "id": "hello",
+      "file": "hello.js",
+      "sha256": "51b5b2cf0bf2483440f65ca16dd35c7cf4b467e64df701ff65c577092c384d7c",
+      "matches": ["https://example.com/*", "http://localhost/*"],
+      "runAt": "document_idle"
+    }
+  ]
+}

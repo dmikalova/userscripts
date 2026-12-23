@@ -102,10 +102,16 @@ describe("needsPermission", () => {
     "https://raw.githubusercontent.com/o/r/main/m.json",
     "https://api.github.com/repos/o/r",
     "https://login.keyforge.cards/x",
-    "http://localhost:8080/m.json",
   ])("needs none for %s", (s) => {
     expect(needsPermission(new URL(s))).toBeNull();
   });
+
+  test.each(["http://localhost:8080/m.json", "http://localhost/m.json"])(
+    "asks for localhost for %s",
+    (s) => {
+      expect(needsPermission(new URL(s))).toBe("http://localhost/*");
+    },
+  );
 
   test("asks for the origin of another host", () => {
     expect(needsPermission(new URL("https://example.com:8443/a/m.json"))).toBe(

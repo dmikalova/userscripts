@@ -201,3 +201,15 @@ dd {
 .field .error {
   margin-top: 4px;
 }
+
+ul.errors,
+ul.scripts,
+#access-origins {
+  margin: 0 0 8px;
+  padding-left: 1.4em;
+}
+
+ul.errors li {
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
